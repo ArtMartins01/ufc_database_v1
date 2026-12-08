@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Categorias | UFC Database{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">WEIGHT CLASSES</p><h1>Categorias</h1><p>Categorias cadastradas no banco de dados.</p></section>
+{% if categorias %}<div class="category-grid">{% for categoria in categorias %}<article class="category-card"><span class="category-symbol">◈</span><h2>{{ categoria.nome }}</h2><p class="muted">Limite: {{ categoria.limite }} kg</p>{% if categoria.descricao %}<p>{{ categoria.descricao }}</p>{% endif %}</article>{% endfor %}</div>{% else %}<div class="empty-state"><h2>Nenhuma categoria cadastrada</h2><p>Cadastre categorias no PostgreSQL para exibi-las aqui.</p></div>{% endif %}
+{% endblock %}

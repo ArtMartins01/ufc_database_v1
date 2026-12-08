@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}Cadastros | UFC Database{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <p class="eyebrow">GERENCIAMENTO DO BANCO</p>
+    <h1>Cadastros</h1>
+    <p>Insira novos registros diretamente no PostgreSQL por meio dos formulários abaixo.</p>
+</section>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        <div class="flash-list" aria-live="polite">
+            {% for categoria, mensagem in mensagens %}
+                <p class="flash-message flash-{{ categoria }}">{{ mensagem }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="registration-note">
+    <strong>Ordem recomendada:</strong> cadastre primeiro países, categorias e títulos. Depois, cadastre lutadores, árbitros e eventos. Por último, cadastre lutas, participações, odds e relacionamentos.
+</div>
+
+<section class="registration-section">
+    <div class="section-heading">
+        <div><p class="eyebrow">ETAPA 1</p><h2>Cadastros básicos</h2></div>
+        <span class="section-note">Registros independentes e entidades principais</span>
+    </div>
+    <div class="registration-grid">
+        <article class="registration-card">
+            <h3>País</h3>
+            <p class="muted">País que representa lutadores, árbitros ou recebe eventos.</p>
+            <form method="post" action="{{ url_for('cadastros.paises') }}" class="data-form">
+                <label>Nome<input name="nome" maxlength="100" required placeholder="Ex.: Brasil"></label>
+                <label>Sigla<input name="sigla" maxlength="10" required placeholder="Ex.: BRA"></label>
+                <button class="button button-red" type="submit">Cadastrar país</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Categoria</h3>
+            <p class="muted">Divisão de peso utilizada nas lutas.</p>
+            <form method="post" action="{{ url_for('cadastros.categorias') }}" class="data-form">
+                <label>Nome<input name="nome" maxlength="100" required placeholder="Ex.: Peso-leve"></label>
+                <label>Peso limite (kg)<input type="number" name="peso_limite" min="0.01" step="0.01" required placeholder="Ex.: 70.30"></label>
+                <label>Descrição<textarea name="descricao" rows="2" placeholder="Descrição opcional"></textarea></label>
+                <button class="button button-red" type="submit">Cadastrar categoria</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Título</h3>
+            <p class="muted">Título ou cinturão que pode ser conquistado.</p>
+            <form method="post" action="{{ url_for('cadastros.titulos') }}" class="data-form">
+                <label>Nome<input name="nome" maxlength="150" required placeholder="Ex.: Campeão peso-leve"></label>
+                <label>Descrição<textarea name="descricao" rows="2" placeholder="Descrição opcional"></textarea></label>
+                <button class="button button-red" type="submit">Cadastrar título</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Lutador</h3>
+            <p class="muted">Dados básicos do atleta. O país é obrigatório no MER.</p>
+            <form method="post" action="{{ url_for('cadastros.lutadores') }}" class="data-form">
+                <label>Nome<input name="nome" maxlength="150" required></label>
+                <label>Apelido<input name="apelido" maxlength="100"></label>
+                <div class="form-two-columns">
+                    <label>Altura (cm)<input type="number" name="altura" min="0.01" step="0.01"></label>
+                    <label>Peso (kg)<input type="number" name="peso" min="0.01" step="0.01"></label>
+                </div>
+                <label>Envergadura (cm)<input type="number" name="envergadura" min="0.01" step="0.01"></label>
+                <label>País
+                    <select name="id_pais" required {% if not opcoes.paises %}disabled{% endif %}>
+                        <option value="">Selecione um país</option>
+                        {% for pais in opcoes.paises %}<option value="{{ pais.id }}">{{ pais.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Data de nascimento<input type="date" name="data_nascimento"></label>
+                {% if not opcoes.paises %}<p class="form-hint">Cadastre um país antes de cadastrar um lutador.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.paises %}disabled{% endif %}>Cadastrar lutador</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Árbitro</h3>
+            <p class="muted">Cadastro de árbitros e seus países de origem.</p>
+            <form method="post" action="{{ url_for('cadastros.arbitros') }}" class="data-form">
+                <label>Nome<input name="nome" maxlength="150" required></label>
+                <label>País
+                    <select name="id_pais" required {% if not opcoes.paises %}disabled{% endif %}>
+                        <option value="">Selecione um país</option>
+                        {% for pais in opcoes.paises %}<option value="{{ pais.id }}">{{ pais.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Data de nascimento<input type="date" name="data_nascimento"></label>
+                {% if not opcoes.paises %}<p class="form-hint">Cadastre um país antes de cadastrar um árbitro.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.paises %}disabled{% endif %}>Cadastrar árbitro</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Evento</h3>
+            <p class="muted">Evento do UFC, com local e país de realização.</p>
+            <form method="post" action="{{ url_for('cadastros.eventos') }}" class="data-form">
+                <label>Nome<input name="nome" maxlength="150" required placeholder="Ex.: UFC Fight Night"></label>
+                <label>Data do evento<input type="date" name="data_evento" required></label>
+                <label>Arena<input name="arena" maxlength="150"></label>
+                <label>País
+                    <select name="id_pais" required {% if not opcoes.paises %}disabled{% endif %}>
+                        <option value="">Selecione um país</option>
+                        {% for pais in opcoes.paises %}<option value="{{ pais.id }}">{{ pais.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Cidade<input name="cidade" maxlength="100" required></label>
+                {% if not opcoes.paises %}<p class="form-hint">Cadastre um país antes de cadastrar um evento.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.paises %}disabled{% endif %}>Cadastrar evento</button>
+            </form>
+        </article>
+    </div>
+</section>
+
+<section class="registration-section">
+    <div class="section-heading">
+        <div><p class="eyebrow">ETAPA 2</p><h2>Lutas e relacionamentos</h2></div>
+        <span class="section-note">Dependem de registros cadastrados anteriormente</span>
+    </div>
+    <div class="registration-grid">
+        <article class="registration-card">
+            <h3>Luta</h3>
+            <p class="muted">A luta e seu primeiro participante são salvos juntos. Depois, você pode incluir outros participantes.</p>
+            <form method="post" action="{{ url_for('cadastros.lutas') }}" class="data-form">
+                <label>Evento
+                    <select name="id_evento" required {% if not opcoes.eventos %}disabled{% endif %}>
+                        <option value="">Selecione um evento</option>
+                        {% for evento in opcoes.eventos %}<option value="{{ evento.id }}">{{ evento.nome }} — {{ evento.data_evento }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Categoria
+                    <select name="id_categoria" required {% if not opcoes.categorias %}disabled{% endif %}>
+                        <option value="">Selecione uma categoria</option>
+                        {% for categoria in opcoes.categorias %}<option value="{{ categoria.id }}">{{ categoria.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Árbitro
+                    <select name="id_arbitro" required {% if not opcoes.arbitros %}disabled{% endif %}>
+                        <option value="">Selecione um árbitro</option>
+                        {% for arbitro in opcoes.arbitros %}<option value="{{ arbitro.id }}">{{ arbitro.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Data da luta<input type="date" name="data_luta" required></label>
+                <div class="form-two-columns">
+                    <label>Número de rounds<input type="number" name="num_rounds" min="1" step="1" required value="3"></label>
+                    <label>Peso combinado (kg)<input type="number" name="peso_combinado" min="0.01" step="0.01"></label>
+                </div>
+                <label>Duração<input type="time" name="duracao" step="1"></label>
+                <label>Método de finalização<input name="metodo_finalizacao" maxlength="100" placeholder="Ex.: Decisão unânime"></label>
+                <label>Primeiro participante
+                    <select name="id_lutador_inicial" required {% if not opcoes.lutadores %}disabled{% endif %}>
+                        <option value="">Selecione um lutador</option>
+                        {% for lutador in opcoes.lutadores %}<option value="{{ lutador.id }}">{{ lutador.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Resultado do primeiro participante
+                    <select name="resultado_inicial" required>
+                        <option value="">Selecione o resultado</option>
+                        <option value="VITORIA">Vitória</option>
+                        <option value="DERROTA">Derrota</option>
+                        <option value="EMPATE">Empate</option>
+                        <option value="NO_CONTEST">Sem resultado (No Contest)</option>
+                    </select>
+                </label>
+                <label class="checkbox-label"><input type="checkbox" name="favorito_inicial"> O primeiro participante era o favorito?</label>
+                {% if not opcoes.eventos or not opcoes.categorias or not opcoes.arbitros or not opcoes.lutadores %}<p class="form-hint">Cadastre pelo menos um evento, uma categoria, um árbitro e um lutador antes de cadastrar uma luta.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.eventos or not opcoes.categorias or not opcoes.arbitros or not opcoes.lutadores %}disabled{% endif %}>Cadastrar luta com participante</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Participação</h3>
+            <p class="muted">Associe um lutador a uma luta e informe seu resultado.</p>
+            <form method="post" action="{{ url_for('cadastros.participacoes') }}" class="data-form">
+                <label>Luta
+                    <select name="id_luta" required {% if not opcoes.lutas %}disabled{% endif %}>
+                        <option value="">Selecione uma luta</option>
+                        {% for luta in opcoes.lutas %}<option value="{{ luta.id }}">#{{ luta.id }} — {{ luta.evento }} — {{ luta.data_luta }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Lutador
+                    <select name="id_lutador" required {% if not opcoes.lutadores %}disabled{% endif %}>
+                        <option value="">Selecione um lutador</option>
+                        {% for lutador in opcoes.lutadores %}<option value="{{ lutador.id }}">{{ lutador.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Resultado
+                    <select name="resultado" required>
+                        <option value="">Selecione o resultado</option>
+                        <option value="VITORIA">Vitória</option>
+                        <option value="DERROTA">Derrota</option>
+                        <option value="EMPATE">Empate</option>
+                        <option value="NO_CONTEST">Sem resultado (No Contest)</option>
+                    </select>
+                </label>
+                <label class="checkbox-label"><input type="checkbox" name="favorito"> O lutador era o favorito?</label>
+                {% if not opcoes.lutas or not opcoes.lutadores %}<p class="form-hint">Cadastre uma luta e um lutador antes de registrar a participação.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.lutas or not opcoes.lutadores %}disabled{% endif %}>Cadastrar participação</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Odd</h3>
+            <p class="muted">Registre uma cotação para uma participação, casa de apostas e data.</p>
+            <form method="post" action="{{ url_for('cadastros.odds') }}" class="data-form">
+                <label>Participação
+                    <select name="participacao" required {% if not opcoes.participacoes %}disabled{% endif %}>
+                        <option value="">Selecione uma participação</option>
+                        {% for participacao in opcoes.participacoes %}<option value="{{ participacao.id_luta }}:{{ participacao.id_lutador }}">Luta #{{ participacao.id_luta }} — {{ participacao.evento }} — {{ participacao.lutador }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Valor da odd<input type="number" name="valor_odd" min="0.001" step="0.001" required placeholder="Ex.: 1.850"></label>
+                <label>Data e hora do registro<input type="datetime-local" name="data_registro" required></label>
+                <label>Casa de apostas<input name="casa_aposta" maxlength="120" required placeholder="Ex.: Casa de apostas"></label>
+                {% if not opcoes.participacoes %}<p class="form-hint">Cadastre uma participação antes de registrar uma odd.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.participacoes %}disabled{% endif %}>Cadastrar odd</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Conquista de título</h3>
+            <p class="muted">Registre a conquista e, quando aplicável, a data de perda.</p>
+            <form method="post" action="{{ url_for('cadastros.conquistas') }}" class="data-form">
+                <label>Lutador
+                    <select name="id_lutador" required {% if not opcoes.lutadores %}disabled{% endif %}>
+                        <option value="">Selecione um lutador</option>
+                        {% for lutador in opcoes.lutadores %}<option value="{{ lutador.id }}">{{ lutador.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Título
+                    <select name="id_titulo" required {% if not opcoes.titulos %}disabled{% endif %}>
+                        <option value="">Selecione um título</option>
+                        {% for titulo in opcoes.titulos %}<option value="{{ titulo.id }}">{{ titulo.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Data da conquista<input type="date" name="data_conquista" required></label>
+                <label>Data da perda (se houver)<input type="date" name="data_perda"></label>
+                {% if not opcoes.lutadores or not opcoes.titulos %}<p class="form-hint">Cadastre um lutador e um título antes de registrar a conquista.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.lutadores or not opcoes.titulos %}disabled{% endif %}>Cadastrar conquista</button>
+            </form>
+        </article>
+
+        <article class="registration-card">
+            <h3>Histórico de categoria</h3>
+            <p class="muted">Registre que um lutador já competiu em determinada categoria.</p>
+            <form method="post" action="{{ url_for('cadastros.lutador_categorias') }}" class="data-form">
+                <label>Lutador
+                    <select name="id_lutador" required {% if not opcoes.lutadores %}disabled{% endif %}>
+                        <option value="">Selecione um lutador</option>
+                        {% for lutador in opcoes.lutadores %}<option value="{{ lutador.id }}">{{ lutador.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Categoria
+                    <select name="id_categoria" required {% if not opcoes.categorias %}disabled{% endif %}>
+                        <option value="">Selecione uma categoria</option>
+                        {% for categoria in opcoes.categorias %}<option value="{{ categoria.id }}">{{ categoria.nome }}</option>{% endfor %}
+                    </select>
+                </label>
+                {% if not opcoes.lutadores or not opcoes.categorias %}<p class="form-hint">Cadastre um lutador e uma categoria antes de relacioná-los.</p>{% endif %}
+                <button class="button button-red" type="submit" {% if not opcoes.lutadores or not opcoes.categorias %}disabled{% endif %}>Adicionar ao histórico</button>
+            </form>
+        </article>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Lutas | UFC Database{% endblock %}
+
+{% block content %}
+
+<section class="page-intro">
+    <p class="eyebrow">FIGHT HISTORY</p>
+
+    <h1>Lutas</h1>
+
+    <p>
+        Consulte os combates cadastrados ou filtre
+        o histórico de um lutador específico.
+    </p>
+</section>
+
+<!-- Formulário de pesquisa por lutador -->
+<form class="filter-form"
+      method="get"
+      action="{{ url_for('lutas.listar') }}">
+
+    <label class="search-field">
+
+        <span class="sr-only">Nome do lutador</span>
+
+        <input
+            type="search"
+            name="lutador"
+            value="{{ nome_lutador }}"
+            placeholder="Digite o nome do lutador..."
+            list="nomes-lutadores"
+            autocomplete="off"
+        >
+
+        <!-- Sugestões carregadas do PostgreSQL -->
+        <datalist id="nomes-lutadores">
+
+            {% for nome in nomes_lutadores %}
+
+                <option value="{{ nome }}"></option>
+
+            {% endfor %}
+
+        </datalist>
+
+    </label>
+
+    <button class="button button-red" type="submit">
+        Buscar lutas
+    </button>
+
+    <a class="button button-outline"
+       href="{{ url_for('lutas.listar') }}">
+        Limpar busca
+    </a>
+
+</form>
+
+<!-- Quantidade de resultados -->
+{% if nome_lutador %}
+
+    <p class="result-count">
+        {{ lutas|length }} luta(s) encontrada(s)
+        para <strong>{{ nome_lutador }}</strong>.
+    </p>
+
+{% else %}
+
+    <p class="result-count">
+        {{ lutas|length }} luta(s) cadastrada(s) no banco.
+    </p>
+
+{% endif %}
+
+
+<!-- Exibição das lutas -->
+{% if lutas %}
+
+<div class="table-wrap">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Data</th>
+                <th>Combate / Participantes</th>
+                <th>Categoria</th>
+                <th>Árbitro</th>
+                <th>Método</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for luta in lutas %}
+
+            <tr>
+
+                <td>{{ luta.evento }}</td>
+
+                <td>
+                    {{ luta.data.strftime('%d/%m/%Y')
+                       if luta.data else 'Não informada' }}
+                </td>
+
+                <td>
+
+                    {% for participante in luta.participantes %}
+
+                        <strong>{{ participante.nome }}</strong>
+                        — {{ participante.resultado }}
+
+                        {% if not loop.last %}
+                            <br>
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if not luta.participantes %}
+                        Participantes não cadastrados
+                    {% endif %}
+
+                </td>
+
+                <td>{{ luta.categoria }}</td>
+
+                <td>{{ luta.arbitro }}</td>
+
+                <td>
+                    {{ luta.metodo or 'Não informado' }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+
+    {% if nome_lutador %}
+
+        <h2>Nenhuma luta encontrada</h2>
+
+        <p>
+            Não há lutas cadastradas para
+            "{{ nome_lutador }}".
+            Confira a grafia ou tente outro nome.
+        </p>
+
+    {% else %}
+
+        <h2>Nenhuma luta cadastrada</h2>
+
+        <p>
+            Quando houver lutas registradas no PostgreSQL,
+            elas aparecerão aqui.
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

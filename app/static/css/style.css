@@ -1,0 +1,187 @@
+/* =========================================================
+   UFC Database — estilos globais
+   Paleta escura, vermelho de destaque e layout responsivo.
+   ========================================================= */
+
+:root {
+    color-scheme: dark;
+    --bg: #0b0b0d;
+    --surface: #151518;
+    --surface-2: #1d1d21;
+    --border: #2b2b30;
+    --text: #f5f5f6;
+    --muted: #a1a1aa;
+    --red: #e11d2e;
+    --red-hover: #f32b3c;
+    --radius: 14px;
+    --container: 1160px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.55;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; }
+.container { width: min(var(--container), calc(100% - 40px)); margin: 0 auto; }
+
+/* Cabeçalho e navegação */
+.site-header {
+    min-height: 76px; padding: 0 max(20px, calc((100% - var(--container)) / 2));
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    border-bottom: 1px solid var(--border); background: rgba(11, 11, 13, .92);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .08em; }
+.brand-mark { background: var(--red); padding: 5px 9px; border-radius: 5px; font-style: italic; }
+.main-nav { display: flex; gap: 26px; color: var(--muted); font-size: .94rem; }
+.main-nav a:hover, .text-link:hover, .back-link:hover { color: var(--red-hover); }
+
+/* Hero da página inicial */
+.hero {
+    min-height: 390px; padding: 56px 0; display: flex; align-items: center;
+    justify-content: space-between; gap: 32px; overflow: hidden;
+}
+.hero-copy { max-width: 660px; }
+.eyebrow { color: var(--red-hover); font-size: .75rem; font-weight: 800; letter-spacing: .16em; margin: 0 0 12px; }
+.hero h1, .page-intro h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.04; letter-spacing: -.055em; margin: 0; font-weight: 900; }
+.hero h1 span { color: var(--red); }
+.hero-description { color: var(--muted); max-width: 540px; margin: 22px 0; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stamp {
+    width: 250px; height: 250px; flex: 0 0 250px; border: 2px solid #35353a;
+    border-radius: 50%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; transform: rotate(-12deg); color: #55555d;
+}
+.hero-stamp strong { color: var(--red); font-size: 3.2rem; line-height: 1; }
+.hero-stamp span { letter-spacing: .3em; font-size: .72rem; font-weight: 800; }
+
+/* Botões, títulos e cartões */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 17px; border-radius: 8px; font-weight: 700; font-size: .9rem; border: 1px solid transparent; cursor: pointer; }
+.button-red { background: var(--red); color: white; }
+.button-red:hover { background: var(--red-hover); }
+.button-outline { border-color: var(--border); color: var(--text); background: transparent; }
+.button-outline:hover { border-color: #666; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 34px 0 18px; }
+.section-heading h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.035em; }
+.section-note, .muted { color: var(--muted); font-size: .88rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stat-card { padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.stat-icon { color: var(--red); font-size: 1.35rem; }
+.stat-card p { color: var(--muted); margin: 8px 0; font-size: .9rem; }
+.stat-card strong { font-size: 2rem; }
+
+/* Cards de lutadores */
+.fighter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 42px; }
+.fighter-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform .18s ease, border-color .18s ease; }
+.fighter-card:hover { transform: translateY(-3px); border-color: #494950; }
+.fighter-image { position: relative; display: block; height: 280px; background: #202024; overflow: hidden; }
+.fighter-image img { width: 100%; height: 100%; object-fit: cover; }
+.fighter-category { position: absolute; left: 12px; bottom: 12px; background: rgba(10,10,12,.86); border: 1px solid #444; border-radius: 99px; padding: 5px 10px; font-size: .75rem; }
+.fighter-info { padding: 17px; }
+.fighter-nickname { color: var(--red-hover); text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; font-weight: 800; margin: 0; }
+.fighter-info h3 { font-size: 1.25rem; margin: 4px 0; }
+.fighter-record { color: var(--muted); font-size: .86rem; margin: 8px 0 14px; }
+.text-link { color: #f0f0f0; font-size: .88rem; font-weight: 700; }
+
+/* Páginas internas e filtros */
+.page-intro { padding: 44px 0 24px; }
+.page-intro h1 { font-size: clamp(2.4rem, 5vw, 3.7rem); }
+.page-intro > p:last-child { color: var(--muted); }
+.filter-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 17px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.filter-form input, .filter-form select { min-height: 42px; background: #101013; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+.filter-form input { width: min(360px, 70vw); }
+.filter-form select { min-width: 190px; }
+.result-count { color: var(--muted); font-size: .88rem; margin: 18px 0; }
+.empty-state { padding: 50px 20px; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+
+/* Perfil individual */
+.back-link { display: inline-block; margin: 28px 0 12px; color: var(--muted); }
+.profile-layout { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 42px; padding: 20px 0 35px; align-items: start; }
+.profile-image { border-radius: var(--radius); overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+.profile-image img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.profile-content h1 { font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.05; margin: 0 0 14px; letter-spacing: -.05em; }
+.tag { display: inline-block; padding: 5px 10px; border-radius: 99px; background: rgba(225,29,46,.14); border: 1px solid rgba(225,29,46,.35); color: #ff7b86; font-size: .8rem; }
+.profile-description { color: var(--muted); max-width: 650px; }
+.record-box { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 24px 0; }
+.record-box div { padding: 17px; display: flex; flex-direction: column; align-items: center; }
+.record-box div + div { border-left: 1px solid var(--border); }
+.record-box strong { font-size: 1.8rem; }
+.record-box span { color: var(--muted); font-size: .8rem; }
+.detail-list { border-top: 1px solid var(--border); }
+.detail-list div { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.detail-list span { color: var(--muted); }
+.notice { padding: 12px 15px; background: #211b12; color: #d8b77a; border: 1px solid #4a3820; border-radius: 8px; font-size: .85rem; margin-bottom: 35px; }
+
+/* Tabela de lutas e cartões de categorias */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 40px; }
+table { width: 100%; border-collapse: collapse; min-width: 720px; }
+th, td { text-align: left; padding: 15px 17px; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+td { font-size: .9rem; }
+tbody tr:hover { background: #17171b; }
+tbody tr:last-child td { border-bottom: 0; }
+.category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 40px; }
+.category-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+.category-symbol { color: var(--red); font-size: 1.5rem; }
+.category-card h2 { margin: 5px 0; font-size: 1.35rem; }
+
+/* Rodapé, acessibilidade e responsividade */
+.site-footer { border-top: 1px solid var(--border); padding: 25px 20px; text-align: center; color: var(--muted); font-size: .85rem; margin-top: 35px; }
+.site-footer p { margin: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (max-width: 800px) {
+    .site-header { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
+    .main-nav { gap: 16px; flex-wrap: wrap; }
+    .hero { min-height: auto; padding: 45px 0; }
+    .hero-stamp { width: 150px; height: 150px; flex-basis: 150px; }
+    .hero-stamp strong { font-size: 2rem; }
+    .fighter-grid, .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profile-layout { grid-template-columns: 1fr; gap: 25px; }
+    .profile-image { max-width: 360px; }
+}
+@media (max-width: 520px) {
+    .container { width: calc(100% - 28px); }
+    .hero-stamp { display: none; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .fighter-grid, .category-grid { grid-template-columns: 1fr; }
+    .fighter-image { height: 320px; }
+    .section-heading { align-items: start; flex-direction: column; }
+    .filter-form { align-items: stretch; }
+    .filter-form input, .filter-form select { width: 100%; }
+    .filter-form label { width: 100%; }
+}
+
+/* Formularios de cadastro de registros no banco */
+.registration-section { margin: 32px 0 48px; }
+.registration-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.registration-card { min-width: 0; padding: 21px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.registration-card h3 { margin: 0 0 5px; font-size: 1.25rem; }
+.registration-card > p { margin: 0 0 17px; }
+.data-form { display: grid; gap: 12px; }
+.data-form label { display: grid; gap: 6px; color: #dedee2; font-size: .88rem; font-weight: 650; }
+.data-form input:not([type="checkbox"]), .data-form select, .data-form textarea {
+    width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px;
+    color: var(--text); background: #101013; border: 1px solid var(--border);
+    border-radius: 8px; font: inherit; font-weight: 400;
+}
+.data-form textarea { resize: vertical; }
+.data-form input:focus, .data-form select:focus, .data-form textarea:focus { outline: 2px solid rgba(225,29,46,.55); outline-offset: 1px; }
+.form-two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.data-form .checkbox-label { display: flex; align-items: center; gap: 9px; }
+.data-form input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--red); }
+.data-form button { justify-self: start; margin-top: 4px; }
+.data-form button:disabled { opacity: .45; cursor: not-allowed; }
+.form-hint { margin: 0; color: #d8b77a; font-size: .82rem; }
+.registration-note { margin: 4px 0 24px; padding: 14px 16px; border: 1px solid #4a3820; border-radius: 9px; background: #211b12; color: #e5d3ad; font-size: .9rem; }
+.flash-list { display: grid; gap: 8px; margin: 16px 0; }
+.flash-message { margin: 0; padding: 12px 15px; border-radius: 8px; font-size: .9rem; }
+.flash-success { border: 1px solid #245b3b; background: #10251a; color: #9de0b4; }
+.flash-error { border: 1px solid #74343b; background: #2b1518; color: #ffb3bb; }
+@media (max-width: 800px) { .registration-grid { grid-template-columns: 1fr; } }

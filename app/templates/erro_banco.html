@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Banco indisponível | UFC Database{% endblock %}
+{% block content %}<div class="empty-state"><h1>Não foi possível acessar o banco de dados</h1><p>Verifique se o PostgreSQL está em execução e se os dados de conexão no arquivo .env estão corretos.</p><p>Confira também se o banco ufc_database contém as tabelas criadas pelo script SQL.</p></div>{% endblock %}

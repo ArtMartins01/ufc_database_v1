@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}UFC Database{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Cabeçalho compartilhado por todas as páginas. -->
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('home.index') }}">
+            <span class="brand-mark">UFC</span><span>DATABASE</span>
+        </a>
+        <nav class="main-nav" aria-label="Navegação principal">
+            <a href="{{ url_for('home.index') }}">Início</a>
+            <a href="{{ url_for('lutadores.listar') }}">Lutadores</a>
+            <a href="{{ url_for('lutas.listar') }}">Lutas</a>
+            <a href="{{ url_for('categorias.listar') }}">Categorias</a>
+            <a href="{{ url_for('cadastros.index') }}">Cadastros</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Rodapé compartilhado. -->
+    <footer class="site-footer">
+        <p>UFC Database · Projeto acadêmico CSI602</p>
+        <p class="muted">Aplicação local conectada ao PostgreSQL.</p>
+    </footer>
+</body>
+</html>
