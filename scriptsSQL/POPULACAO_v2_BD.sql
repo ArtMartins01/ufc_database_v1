@@ -1,0 +1,720 @@
+BEGIN;
+
+-- ------------------------------------------------------------
+-- 1. PAÍSES
+-- Inclui os países necessários aos lutadores, árbitros e eventos.
+-- ------------------------------------------------------------
+INSERT INTO pais (nome, sigla)
+SELECT dados.nome, dados.sigla
+FROM (VALUES
+
+    ('Rússia', 'RUS'),
+    ('Brasil', 'BRA'),
+    ('Estados Unidos', 'USA'),
+    ('Nigéria', 'NGR'),
+    ('Japão', 'JPN'),
+    ('Suécia', 'SWE'),
+    ('China', 'CHN'),
+    ('México', 'MEX'),
+    ('Gana', 'GHA'),
+    ('Espanha', 'ESP'),
+    ('Finlândia', 'FIN'),
+    ('Bielorrússia', 'BLR'),
+    ('Polônia', 'POL'),
+    ('Canadá', 'CAN'),
+    ('Inglaterra', 'ENG'),
+    ('Jamaica', 'JAM'),
+    ('Nova Zelândia', 'NZL'),
+    ('Reino Unido', 'GBR'),
+    ('Emirados Árabes Unidos', 'ARE'),
+    ('Suíça', 'CHE'),
+    ('França', 'FRA')
+
+) AS dados(nome, sigla)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM pais p
+    WHERE UPPER(p.sigla) = UPPER(dados.sigla)
+);
+
+-- ------------------------------------------------------------
+-- 2. CATEGORIAS
+-- Divisões com limite de peso conhecido.
+-- ------------------------------------------------------------
+INSERT INTO categoria (nome, peso_limite, descricao)
+SELECT dados.nome, dados.peso_limite, dados.descricao
+FROM (VALUES
+
+    ('Peso-palha feminino', 52.2, 'Divisão feminina até 115 lb (aprox. 52,2 kg).'),
+    ('Peso-mosca', 56.7, 'Divisão até 125 lb (aprox. 56,7 kg).'),
+    ('Peso-mosca feminino', 56.7, 'Divisão feminina até 125 lb (aprox. 56,7 kg).'),
+    ('Peso-galo', 61.2, 'Divisão até 135 lb (aprox. 61,2 kg).'),
+    ('Peso-galo feminino', 61.2, 'Divisão feminina até 135 lb (aprox. 61,2 kg).'),
+    ('Peso-pena', 65.8, 'Divisão até 145 lb (aprox. 65,8 kg).'),
+    ('Peso-pena feminino', 65.8, 'Divisão feminina até 145 lb (aprox. 65,8 kg).'),
+    ('Peso-leve', 70.3, 'Divisão até 155 lb (aprox. 70,3 kg).'),
+    ('Peso-meio-médio', 77.1, 'Divisão até 170 lb (aprox. 77,1 kg).'),
+    ('Peso-médio', 83.9, 'Divisão até 185 lb (aprox. 83,9 kg).'),
+    ('Peso-meio-pesado', 93.0, 'Divisão até 205 lb (aprox. 93,0 kg).'),
+    ('Peso-pesado', 120.2, 'Divisão até 265 lb (aprox. 120,2 kg).')
+
+) AS dados(nome, peso_limite, descricao)
+WHERE NOT EXISTS (
+    SELECT 1 FROM categoria c
+    WHERE LOWER(c.nome) = LOWER(dados.nome)
+);
+
+-- ------------------------------------------------------------
+-- 3. LUTADORES DO PRIMEIRO LOTE
+-- A fonte fornece altura/envergadura em polegadas e peso em libras.
+-- As conversões são feitas no INSERT: polegadas * 2,54; libras * 0,45359237.
+-- A sigla é usada apenas para localizar o id_pais. A tabela LUTADOR recebe id_pais.
+-- ------------------------------------------------------------
+INSERT INTO lutador
+(nome, altura, peso, envergadura, apelido, id_pais, data_nascimento)
+SELECT
+    dados.nome,
+    CASE WHEN dados.altura_in IS NULL THEN NULL ELSE ROUND(dados.altura_in * 2.54, 2) END,
+    CASE WHEN dados.peso_lb IS NULL THEN NULL ELSE ROUND(dados.peso_lb * 0.45359237, 2) END,
+    CASE WHEN dados.envergadura_in IS NULL THEN NULL ELSE ROUND(dados.envergadura_in * 2.54, 2) END,
+    dados.apelido,
+    p.id_pais,
+    dados.data_nascimento
+FROM (VALUES
+
+    ('Shamil Abdurakhimov', 'Abrek', 75, 254, 76, 'RUS', DATE '1981-09-02'),
+    ('Ricardo Abreu', 'Demente', 71, 184, 73, 'BRA', DATE '1984-04-27'),
+    ('Klidson Abreu', 'White Bear', 74, 205, NULL, 'BRA', DATE '1992-12-24'),
+    ('Juan Adams', 'The Kraken', 77, 265, 81, 'USA', DATE '1992-01-16'),
+    ('Israel Adesanya', 'The Last Stylebender', 76, 185, 80, 'NGR', DATE '1989-07-22'),
+    ('Kevin Aguilar', 'Angel of Death', 67, 145, 72, 'USA', DATE '1988-09-07'),
+    ('Omari Akhmedov', 'Wolverine', 72, 185, 73, 'RUS', DATE '1987-10-12'),
+    ('Yoshihiro Akiyama', 'Sexyama', 70, 169, 73.5, 'JPN', DATE '1975-07-29'),
+    ('Rostem Akman', NULL, 70, 170, 72, 'SWE', DATE '1991-12-19'),
+    ('Heili Alateng', 'The Mongolian Knight', 65, 135, 66.5, 'CHN', DATE '1991-12-14'),
+    ('Junior Albini', 'Baby', 75, 264, 74, 'BRA', DATE '1991-03-15'),
+    ('Iuri Alcantara', 'Marajo', 69, 135, 71, 'BRA', DATE '1980-08-04'),
+    ('Hector Aldana', 'El Charro', 71, 170, 72.5, 'MEX', DATE '1988-08-17'),
+    ('Jose Aldo', NULL, 67, 135, 70, 'BRA', DATE '1986-09-09'),
+    ('Abdul Razak Alhassan', NULL, 70, 170, 73, 'GHA', DATE '1985-08-11'),
+    ('Sultan Aliev', NULL, 71, 170, 74.5, 'RUS', DATE '1984-09-17'),
+    ('John Allan', NULL, 73, 205, 75, 'BRA', DATE '1993-02-22'),
+    ('Brendan Allen', 'All In', 74, 185, 77, 'USA', DATE '1995-12-28'),
+    ('Arnold Allen', 'Almighty', 68, 145, 70, 'ENG', DATE '1994-01-22'),
+    ('Thomas Almeida', 'Thominhas', 67, 145, 70, 'BRA', DATE '1991-07-31'),
+    ('Eddie Alvarez', 'The Underground King', 69, 155, 69, 'USA', DATE '1984-11-04'),
+    ('Joel Alvarez', 'El Fenomeno', 74, 155, NULL, 'ESP', DATE '1993-03-02'),
+    ('Warlley Alves', NULL, 71, 170, 72, 'BRA', DATE '1991-01-04'),
+    ('Makwan Amirkhani', NULL, 70, 145, 72, 'FIN', DATE '1988-11-08'),
+    ('Eryk Anders', NULL, 73, 185, 75, 'USA', DATE '1987-04-21'),
+    ('Corey Anderson', NULL, 75, 205, 79, 'USA', DATE '1989-09-22'),
+    ('Magomed Ankalaev', NULL, 75, 205, 75, 'RUS', DATE '1992-02-06'),
+    ('Gadzhimurad Antigulov', NULL, 71, 205, 70.5, 'RUS', DATE '1987-02-09'),
+    ('Julio Arce', NULL, 67, 145, 70, 'USA', DATE '1989-10-27'),
+    ('Andrei Arlovski', 'The Pit Bull', 75, 240, 77, 'BLR', DATE '1979-02-04'),
+    ('Austin Arnett', 'Golden Boy', 72, 145, 72, 'USA', DATE '1991-10-22'),
+    ('Joseph Benavidez', NULL, 64, 125, 65, 'USA', DATE '1984-07-31'),
+    ('Gabriel Benitez', 'Moggly', 68, 145, 71, 'MEX', DATE '1988-06-15'),
+    ('Ryan Benoit', 'Baby Face', 65, 125, 68.5, 'USA', DATE '1989-08-25'),
+    ('Dennis Bermudez', 'The Menace', 66, 155, 66, 'USA', DATE '1986-12-13'),
+    ('Manny Bermudez', 'The Bermudez Triangle', 70, 145, 71.5, 'USA', DATE '1994-07-16'),
+    ('Matt Bessette', 'The Mangler', 70, 145, 70.5, 'USA', DATE '1984-12-28'),
+    ('Magomed Bibulatov', 'Chaborz', 65, 125, 66.5, 'RUS', DATE '1988-08-22'),
+    ('Jan Blachowicz', NULL, 74, 205, 78, 'POL', DATE '1983-02-24'),
+    ('Curtis Blaydes', 'Razor', 76, 265, 80, 'USA', DATE '1991-02-18'),
+    ('Tim Boetsch', 'The Barbarian', 72, 185, 74, 'USA', DATE '1981-01-28'),
+    ('Rogerio Bontorin', NULL, 65, 125, 67, 'BRA', DATE '1992-04-25'),
+    ('Ray Borg', 'The Tazmexican Devil', 64, 135, 63, 'USA', DATE '1993-08-04'),
+    ('Tanner Boser', 'The Bulldozer', 74, 265, 75.5, 'CAN', DATE '1991-08-02'),
+    ('Sean Brady', NULL, 70, 170, 73.5, 'USA', DATE '1992-11-23'),
+    ('David Branch', NULL, 73, 185, 78, 'USA', DATE '1981-09-26'),
+    ('Martin Bravo', 'El Toro', 68, 145, 71.5, 'MEX', DATE '1993-09-21'),
+    ('Jarred Brooks', 'The Monkey God', 63, 125, 62, 'USA', DATE '1993-05-02'),
+    ('Randy Brown', 'Rudeboy', 75, 170, 78, 'JAM', DATE '1990-07-08'),
+    ('Matt Brown', 'The Immortal', 72, 170, 75, 'USA', DATE '1982-01-05'),
+    ('Derek Brunson', NULL, 73, 185, 77, 'USA', DATE '1984-01-04'),
+    ('Wuliji Buren', 'Beast Master', 69, 135, 69, 'CHN', DATE '1989-03-01'),
+    ('Papy Abedi', 'Makambo', 71, 185, 74, 'SWE', DATE '1978-06-30'),
+    ('Thiago Alves', 'Pitbull', 69, 170, 70, 'BRA', DATE '1983-10-03'),
+    ('Zubaira Tukhugov', 'Warrior', 68, 145, 68, 'RUS', DATE '1991-01-15'),
+    ('Jessica Aguilar', 'Jag', 63, 115, 63, 'USA', DATE '1982-05-08'),
+    ('Jodie Esquibel', NULL, 63, 115, 64, 'USA', DATE '1986-05-07'),
+    ('Chris Leben', 'The Crippler', 71, 185, 74, 'USA', DATE '1980-07-21'),
+    ('Alejandro Perez', 'Turbo', 66, 135, 67, 'MEX', DATE '1989-09-02'),
+    ('Kenny Florian', 'KenFlo', 70, 145, 74, 'USA', DATE '1976-05-26'),
+    ('Diego Sanchez', 'Nightmare', 70, 170, 72, 'USA', DATE '1981-12-31'),
+    ('John Alessio', NULL, NULL, NULL, NULL, 'CAN', DATE '1979-07-05'),
+    ('Jordan Rinaldi', NULL, 70, 155, 72, 'USA', DATE '1987-09-25'),
+    ('Glover Teixeira', NULL, 74, 205, 76, 'BRA', DATE '1979-10-28')
+
+) AS dados(nome, apelido, altura_in, peso_lb, envergadura_in, pais_sigla, data_nascimento)
+JOIN pais p
+    ON UPPER(p.sigla) = UPPER(dados.pais_sigla)
+WHERE NOT EXISTS (
+    SELECT 1 FROM lutador l
+    WHERE LOWER(l.nome) = LOWER(dados.nome)
+);
+
+-- ------------------------------------------------------------
+-- 4. LUTADORES ADICIONAIS DO LOTE UFC 267
+-- Primeiro são inseridos nome e país; os atributos físicos são completados
+-- no item 6. A sigla serve somente para localizar a FK id_pais.
+-- ------------------------------------------------------------
+INSERT INTO lutador (nome, id_pais)
+SELECT dados.nome, p.id_pais
+FROM (VALUES
+
+    ('Petr Yan', 'RUS'),
+    ('Cory Sandhagen', 'USA'),
+    ('Islam Makhachev', 'RUS'),
+    ('Dan Hooker', 'NZL'),
+    ('Alexander Volkov', 'RUS'),
+    ('Marcin Tybura', 'POL'),
+    ('Khamzat Chimaev', 'RUS'),
+    ('Li Jingliang', 'CHN'),
+    ('Volkan Oezdemir', 'CHE'),
+    ('Amanda Ribas', 'BRA'),
+    ('Virna Jandiroba', 'BRA'),
+    ('Ricardo Ramos', 'BRA'),
+    ('Albert Duraev', 'RUS'),
+    ('Roman Kopylov', 'RUS'),
+    ('Elizeu Zaleski dos Santos', 'BRA'),
+    ('Benoit Saint Denis', 'FRA'),
+    ('Michal Oleksiejczuk', 'POL'),
+    ('Shamil Gamzatov', 'RUS'),
+    ('Lerone Murphy', 'ENG'),
+    ('Andre Petroski', 'USA'),
+    ('Yaozong Hu', 'CHN'),
+    ('Tagir Ulanbekov', 'RUS'),
+    ('Allan Nascimento', 'BRA')
+
+) AS dados(nome, sigla_pais)
+JOIN pais p
+    ON UPPER(p.sigla) = UPPER(dados.sigla_pais)
+WHERE NOT EXISTS (
+    SELECT 1 FROM lutador l
+    WHERE LOWER(l.nome) = LOWER(dados.nome)
+);
+
+-- ------------------------------------------------------------
+-- 5. COMPLEMENTAR ATRIBUTOS DOS 23 LUTADORES ADICIONAIS
+-- COALESCE preserva qualquer dado que já esteja preenchido no banco.
+-- Medidas em centímetros e quilogramas.
+-- ------------------------------------------------------------
+UPDATE lutador AS l
+SET
+    altura = COALESCE(l.altura, dados.altura),
+    peso = COALESCE(l.peso, dados.peso),
+    envergadura = COALESCE(l.envergadura, dados.envergadura),
+    apelido = COALESCE(l.apelido, dados.apelido),
+    data_nascimento = COALESCE(l.data_nascimento, dados.data_nascimento)
+FROM (VALUES
+
+    ('Petr Yan', 171.45, 61.23, 170.18,
+     'No Mercy', DATE '1993-02-11'),
+    ('Cory Sandhagen', 180.34, 61.23, 177.80,
+     'The Sandman', DATE '1992-04-20'),
+    ('Islam Makhachev', 177.80, 77.11, 179.07,
+     NULL, DATE '1991-10-27'),
+    ('Dan Hooker', 182.88, 70.31, 190.50,
+     'The Hangman', DATE '1990-02-13'),
+    ('Alexander Volkov', 200.66, 108.86, 203.20,
+     'Drago', DATE '1988-10-24'),
+    ('Marcin Tybura', 190.50, 108.86, 198.12,
+     'Tybur', DATE '1985-11-09'),
+    ('Khamzat Chimaev', 187.96, 83.91, 190.50,
+     'Borz', DATE '1994-05-01'),
+    ('Li Jingliang', 182.88, 77.11, 181.61,
+     'The Leech', DATE '1988-03-20'),
+    ('Volkan Oezdemir', 187.96, 92.99, 190.50,
+     'No Time', DATE '1989-09-19'),
+    ('Amanda Ribas', 162.56, 52.62, 167.64,
+     'Amandinha', DATE '1993-08-26'),
+    ('Virna Jandiroba', 160.02, 52.16, 162.56,
+     'Carcará', DATE '1988-05-30'),
+    ('Ricardo Ramos', 175.26, 66.22, 182.88,
+     'Carcacinha', DATE '1995-08-01'),
+    ('Albert Duraev', 180.34, 83.91, 190.50,
+     'Machete', DATE '1989-01-05'),
+    ('Roman Kopylov', 182.88, 83.91, 190.50,
+     NULL, DATE '1992-05-04'),
+    ('Elizeu Zaleski dos Santos', 180.34, 77.11, 185.42,
+     'Capoeira', DATE '1986-11-12'),
+    ('Benoit Saint Denis', 180.34, 70.31, 185.42,
+     'God of War', DATE '1995-12-18'),
+    ('Michal Oleksiejczuk', 182.88, 83.91, 187.96,
+     'Hussar', DATE '1995-02-22'),
+    ('Shamil Gamzatov', 187.96, 92.99, 193.04,
+     'Umar', DATE '1990-08-09'),
+    ('Lerone Murphy', 175.26, 65.77, 186.69,
+     'The Miracle', DATE '1991-07-22'),
+    ('Andre Petroski', 182.88, 83.91, 185.42,
+     NULL, DATE '1991-06-12'),
+    ('Yaozong Hu', 190.50, 83.91, 182.88,
+     'Totoro', DATE '1995-04-07'),
+    ('Tagir Ulanbekov', 170.18, 56.70, 177.80,
+     NULL, DATE '1991-07-08'),
+    ('Allan Nascimento', 173.99, 56.70, 176.53,
+     'Puro Osso', DATE '1991-09-11')
+
+) AS dados(nome, altura, peso, envergadura, apelido, data_nascimento)
+WHERE LOWER(l.nome) = LOWER(dados.nome);
+
+-- ------------------------------------------------------------
+-- 6. EVENTOS
+-- ------------------------------------------------------------
+INSERT INTO evento (nome, data_evento, arena, id_pais, cidade)
+SELECT dados.nome, dados.data_evento, dados.arena, p.id_pais, dados.cidade
+FROM (VALUES
+
+    ('UFC 138: Leben vs Munoz', DATE '2011-11-05', NULL, 'Birmingham', 'GBR'),
+    ('UFC Fight Night: Felder vs. Hooker', DATE '2020-02-22', NULL, 'Auckland', 'NZL'),
+    ('UFC Fight Night: Dos Santos vs. Ivanov', DATE '2018-07-14', NULL, 'Boise', 'USA'),
+    ('UFC 116: Lesnar vs Carwin', DATE '2010-07-03', NULL, 'Las Vegas', 'USA'),
+    ('UFC Fight Night: Swanson vs. Ortega', DATE '2017-12-09', NULL, 'Fresno', 'USA'),
+    ('UFC 136: Edgar vs. Maynard 3', DATE '2011-10-08', NULL, 'Houston', 'USA'),
+    ('UFC 60: Hughes vs Gracie', DATE '2006-05-27', NULL, 'Los Angeles', 'USA'),
+    ('UFC Fight Night: Till vs. Masvidal', DATE '2019-03-16', NULL, 'London', 'GBR'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Etihad Arena', 'Abu Dhabi', 'ARE')
+
+) AS dados(nome, data_evento, arena, cidade, pais_sigla)
+JOIN pais p
+    ON UPPER(p.sigla) = UPPER(dados.pais_sigla)
+WHERE NOT EXISTS (
+    SELECT 1 FROM evento e
+    WHERE LOWER(e.nome) = LOWER(dados.nome)
+      AND e.data_evento = dados.data_evento
+);
+
+-- ------------------------------------------------------------
+-- 7. ÁRBITROS
+-- Inclui os árbitros do primeiro lote e os três árbitros do UFC 267.
+-- ------------------------------------------------------------
+INSERT INTO arbitro (nome, id_pais, data_nascimento)
+SELECT dados.nome, p.id_pais, dados.data_nascimento
+FROM (VALUES
+
+    ('Dan Miragliotta', 'USA', NULL),
+    ('Marc Goddard', 'GBR', NULL),
+    ('Herb Dean', 'USA', DATE '1970-09-30'),
+    ('Josh Rosenthal', 'USA', NULL),
+    ('Steve Mazzagatti', 'USA', NULL),
+    ('Leon Roberts', 'GBR', DATE '1974-05-11'),
+    ('Jason Herzog', 'USA', NULL),
+    ('Daniel Movahedi', 'ENG', NULL),
+    ('Vyacheslav Kiselev', 'RUS', NULL)
+
+) AS dados(nome, pais_sigla, data_nascimento)
+JOIN pais p
+    ON UPPER(p.sigla) = UPPER(dados.pais_sigla)
+WHERE NOT EXISTS (
+    SELECT 1 FROM arbitro a
+    WHERE LOWER(a.nome) = LOWER(dados.nome)
+);
+
+-- ------------------------------------------------------------
+-- 8. TÍTULOS
+-- Cinturões das divisões oficiais do UFC.
+-- ------------------------------------------------------------
+INSERT INTO titulo (nome, descricao)
+SELECT dados.nome, dados.descricao
+FROM (VALUES
+
+    ('Cinturão UFC - Peso-palha feminino', 'Título da divisão feminina peso-palha.'),
+    ('Cinturão UFC - Peso-mosca masculino', 'Título da divisão masculina peso-mosca.'),
+    ('Cinturão UFC - Peso-mosca feminino', 'Título da divisão feminina peso-mosca.'),
+    ('Cinturão UFC - Peso-galo masculino', 'Título da divisão masculina peso-galo.'),
+    ('Cinturão UFC - Peso-galo feminino', 'Título da divisão feminina peso-galo.'),
+    ('Cinturão UFC - Peso-pena masculino', 'Título da divisão masculina peso-pena.'),
+    ('Cinturão UFC - Peso-pena feminino', 'Título da divisão feminina peso-pena.'),
+    ('Cinturão UFC - Peso-leve masculino', 'Título da divisão masculina peso-leve.'),
+    ('Cinturão UFC - Peso-meio-médio masculino', 'Título da divisão masculina peso-meio-médio.'),
+    ('Cinturão UFC - Peso-médio masculino', 'Título da divisão masculina peso-médio.'),
+    ('Cinturão UFC - Peso-meio-pesado masculino', 'Título da divisão masculina peso-meio-pesado.'),
+    ('Cinturão UFC - Peso-pesado masculino', 'Título da divisão masculina peso-pesado.')
+
+) AS dados(nome, descricao)
+WHERE NOT EXISTS (
+    SELECT 1 FROM titulo t
+    WHERE LOWER(t.nome) = LOWER(dados.nome)
+);
+
+-- ------------------------------------------------------------
+-- 9. HISTÓRICO LUTADOR-CATEGORIA (relacionamento COMPETE)
+-- Registra os pares informados no lote e também as categorias das lutas.
+-- Não cria atributo de categoria em LUTADOR.
+-- ------------------------------------------------------------
+INSERT INTO lutador_categoria (id_lutador, id_categoria)
+SELECT l.id_lutador, c.id_categoria
+FROM (VALUES
+
+    ('Shamil Abdurakhimov', 'Peso-pesado'),
+    ('Ricardo Abreu', 'Peso-médio'),
+    ('Klidson Abreu', 'Peso-meio-pesado'),
+    ('Juan Adams', 'Peso-pesado'),
+    ('Israel Adesanya', 'Peso-médio'),
+    ('Kevin Aguilar', 'Peso-pena'),
+    ('Omari Akhmedov', 'Peso-médio'),
+    ('Yoshihiro Akiyama', 'Peso-meio-médio'),
+    ('Rostem Akman', 'Peso-meio-médio'),
+    ('Heili Alateng', 'Peso-galo'),
+    ('Junior Albini', 'Peso-pesado'),
+    ('Iuri Alcantara', 'Peso-galo'),
+    ('Hector Aldana', 'Peso-meio-médio'),
+    ('Jose Aldo', 'Peso-galo'),
+    ('Abdul Razak Alhassan', 'Peso-meio-médio'),
+    ('Sultan Aliev', 'Peso-meio-médio'),
+    ('John Allan', 'Peso-meio-pesado'),
+    ('Brendan Allen', 'Peso-médio'),
+    ('Arnold Allen', 'Peso-pena'),
+    ('Thomas Almeida', 'Peso-galo'),
+    ('Eddie Alvarez', 'Peso-leve'),
+    ('Joel Alvarez', 'Peso-leve'),
+    ('Warlley Alves', 'Peso-meio-médio'),
+    ('Makwan Amirkhani', 'Peso-pena'),
+    ('Eryk Anders', 'Peso-médio'),
+    ('Corey Anderson', 'Peso-meio-pesado'),
+    ('Magomed Ankalaev', 'Peso-meio-pesado'),
+    ('Gadzhimurad Antigulov', 'Peso-meio-pesado'),
+    ('Julio Arce', 'Peso-pena'),
+    ('Andrei Arlovski', 'Peso-pesado'),
+    ('Austin Arnett', 'Peso-pena'),
+    ('Joseph Benavidez', 'Peso-mosca'),
+    ('Gabriel Benitez', 'Peso-pena'),
+    ('Ryan Benoit', 'Peso-mosca'),
+    ('Dennis Bermudez', 'Peso-leve'),
+    ('Manny Bermudez', 'Peso-pena'),
+    ('Matt Bessette', 'Peso-pena'),
+    ('Magomed Bibulatov', 'Peso-mosca'),
+    ('Jan Blachowicz', 'Peso-meio-pesado'),
+    ('Curtis Blaydes', 'Peso-pesado'),
+    ('Tim Boetsch', 'Peso-médio'),
+    ('Rogerio Bontorin', 'Peso-mosca'),
+    ('Ray Borg', 'Peso-galo'),
+    ('Tanner Boser', 'Peso-pesado'),
+    ('Sean Brady', 'Peso-meio-médio'),
+    ('David Branch', 'Peso-médio'),
+    ('Martin Bravo', 'Peso-pena'),
+    ('Jarred Brooks', 'Peso-mosca'),
+    ('Randy Brown', 'Peso-meio-médio'),
+    ('Matt Brown', 'Peso-meio-médio'),
+    ('Derek Brunson', 'Peso-médio'),
+    ('Wuliji Buren', 'Peso-galo'),
+    ('Papy Abedi', 'Peso-meio-médio'),
+    ('Thiago Alves', 'Peso-meio-médio'),
+    ('Zubaira Tukhugov', 'Peso-pena'),
+    ('Jessica Aguilar', 'Peso-palha feminino'),
+    ('Jodie Esquibel', 'Peso-palha feminino'),
+    ('Chris Leben', 'Peso-médio'),
+    ('Alejandro Perez', 'Peso-galo'),
+    ('Kenny Florian', 'Peso-pena'),
+    ('Diego Sanchez', 'Peso-meio-médio'),
+    ('Jordan Rinaldi', 'Peso-leve'),
+    ('Glover Teixeira', 'Peso-meio-pesado')
+
+) AS dados(nome_lutador, categoria_nome)
+JOIN lutador l
+    ON LOWER(l.nome) = LOWER(dados.nome_lutador)
+JOIN categoria c
+    ON LOWER(c.nome) = LOWER(dados.categoria_nome)
+WHERE NOT EXISTS (
+    SELECT 1 FROM lutador_categoria lc
+    WHERE lc.id_lutador = l.id_lutador
+      AND lc.id_categoria = c.id_categoria
+);
+
+-- ------------------------------------------------------------
+-- 10. LUTAS
+-- Primeiro lote de nove lutas e lote adicional de treze combates associados
+-- ao evento UFC 267, conforme os dados fornecidos no script original.
+-- Os IDs são gerados automaticamente pelo banco.
+-- ------------------------------------------------------------
+INSERT INTO luta
+(metodo_finalizacao, duracao, num_rounds, data_luta, peso_combinado,
+ id_evento, id_categoria, id_arbitro)
+SELECT
+    dados.metodo,
+    dados.duracao::INTERVAL,
+    dados.num_rounds,
+    dados.data_luta,
+    NULL,
+    e.id_evento,
+    c.id_categoria,
+    a.id_arbitro
+FROM (VALUES
+
+    ('UFC 138: Leben vs Munoz', DATE '2011-11-05', 'Papy Abedi', 'Thiago Alves', 'Peso-meio-médio', 'Dan Miragliotta', 'Finalização', '00:03:32', 3),
+    ('UFC Fight Night: Felder vs. Hooker', DATE '2020-02-22', 'Kevin Aguilar', 'Zubaira Tukhugov', 'Peso-pena', 'Marc Goddard', 'KO/TKO', '00:03:21', 3),
+    ('UFC Fight Night: Dos Santos vs. Ivanov', DATE '2018-07-14', 'Jessica Aguilar', 'Jodie Esquibel', 'Peso-palha feminino', 'Herb Dean', 'Decisão Unânime', '00:15:00', 3),
+    ('UFC 116: Lesnar vs Carwin', DATE '2010-07-03', 'Chris Leben', 'Yoshihiro Akiyama', 'Peso-médio', 'Herb Dean', 'Finalização', '00:14:40', 3),
+    ('UFC Fight Night: Swanson vs. Ortega', DATE '2017-12-09', 'Iuri Alcantara', 'Alejandro Perez', 'Peso-galo', 'Josh Rosenthal', 'Decisão Unânime', '00:15:00', 3),
+    ('UFC 136: Edgar vs. Maynard 3', DATE '2011-10-08', 'Jose Aldo', 'Kenny Florian', 'Peso-pena', 'Dan Miragliotta', 'Decisão Unânime', '00:25:00', 5),
+    ('UFC 60: Hughes vs Gracie', DATE '2006-05-27', 'Diego Sanchez', 'John Alessio', 'Peso-meio-médio', 'Steve Mazzagatti', 'Decisão Unânime', '00:15:00', 3),
+    ('UFC Fight Night: Till vs. Masvidal', DATE '2019-03-16', 'Arnold Allen', 'Jordan Rinaldi', 'Peso-pena', 'Leon Roberts', 'Decisão Unânime', '00:15:00', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Glover Teixeira', 'Jan Blachowicz', 'Peso-meio-pesado', 'Marc Goddard', 'Finalização', '00:08:02', 5),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Petr Yan', 'Cory Sandhagen', 'Peso-galo', 'Jason Herzog', 'Decisão Unânime', '25 minutes', 5),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Islam Makhachev', 'Dan Hooker', 'Peso-leve', 'Daniel Movahedi', 'Finalização (Kimura)', '2 minutes 25 seconds', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Alexander Volkov', 'Marcin Tybura', 'Peso-pesado', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Khamzat Chimaev', 'Li Jingliang', 'Peso-meio-médio', 'Jason Herzog', 'Finalização (Mata-leão)', '3 minutes 16 seconds', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Magomed Ankalaev', 'Volkan Oezdemir', 'Peso-meio-pesado', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Amanda Ribas', 'Virna Jandiroba', 'Peso-palha feminino', 'Daniel Movahedi', 'Decisão Unânime', '15 minutes', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Zubaira Tukhugov', 'Ricardo Ramos', 'Peso-pena', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Albert Duraev', 'Roman Kopylov', 'Peso-médio', 'Jason Herzog', 'Decisão Unânime', '15 minutes', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Elizeu Zaleski dos Santos', 'Benoit Saint Denis', 'Peso-meio-médio', 'Vyacheslav Kiselev', 'Decisão Unânime', '15 minutes', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Michal Oleksiejczuk', 'Shamil Gamzatov', 'Peso-meio-pesado', 'Daniel Movahedi', 'Nocaute Técnico (Socos)', '3 minutes 31 seconds', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Lerone Murphy', 'Makwan Amirkhani', 'Peso-pena', 'Marc Goddard', 'Nocaute (Joelhada)', '5 minutes 14 seconds', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Andre Petroski', 'Yaozong Hu', 'Peso-médio', 'Jason Herzog', 'Finalização (Katagatame)', '14 minutes 46 seconds', 3),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Tagir Ulanbekov', 'Allan Nascimento', 'Peso-mosca', 'Daniel Movahedi', 'Decisão Dividida', '15 minutes', 3)
+
+) AS dados(evento_nome, data_luta, lutador_1, lutador_2, categoria_nome,
+           arbitro_nome, metodo, duracao, num_rounds)
+JOIN evento e
+    ON LOWER(e.nome) = LOWER(dados.evento_nome)
+   AND e.data_evento = dados.data_luta
+JOIN categoria c
+    ON LOWER(c.nome) = LOWER(dados.categoria_nome)
+JOIN arbitro a
+    ON LOWER(a.nome) = LOWER(dados.arbitro_nome)
+JOIN lutador l1
+    ON LOWER(l1.nome) = LOWER(dados.lutador_1)
+JOIN lutador l2
+    ON LOWER(l2.nome) = LOWER(dados.lutador_2)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM luta existente
+    WHERE existente.id_evento = e.id_evento
+      AND existente.data_luta = dados.data_luta
+      AND existente.id_categoria = c.id_categoria
+      AND existente.id_arbitro = a.id_arbitro
+      AND existente.metodo_finalizacao IS NOT DISTINCT FROM dados.metodo
+      AND existente.duracao IS NOT DISTINCT FROM dados.duracao::INTERVAL
+      AND existente.num_rounds = dados.num_rounds
+      -- Se a luta ja possui participantes, eles precisam ser os dois
+      -- lutadores informados neste registro. Isso evita confundir combates.
+      AND NOT EXISTS (
+          SELECT 1
+          FROM participacao p_existente
+          WHERE p_existente.id_luta = existente.id_luta
+            AND p_existente.id_lutador NOT IN (l1.id_lutador, l2.id_lutador)
+      )
+);
+
+-- ------------------------------------------------------------
+-- 11. PARTICIPAÇÕES
+-- Cada linha associa um lutador a uma luta e registra seu resultado.
+-- As 44 participações são informadas diretamente, sem tabela intermediária.
+-- ------------------------------------------------------------
+INSERT INTO participacao (id_luta, id_lutador, resultado, favorito)
+SELECT
+    l.id_luta,
+    lu.id_lutador,
+    dados.resultado,
+    FALSE
+FROM (VALUES
+
+    ('UFC 138: Leben vs Munoz', DATE '2011-11-05', 'Peso-meio-médio', 'Dan Miragliotta', 'Finalização', '00:03:32', 3, 'Papy Abedi', 'Thiago Alves', 'DERROTA'),
+    ('UFC 138: Leben vs Munoz', DATE '2011-11-05', 'Peso-meio-médio', 'Dan Miragliotta', 'Finalização', '00:03:32', 3, 'Thiago Alves', 'Papy Abedi', 'VITORIA'),
+    ('UFC Fight Night: Felder vs. Hooker', DATE '2020-02-22', 'Peso-pena', 'Marc Goddard', 'KO/TKO', '00:03:21', 3, 'Kevin Aguilar', 'Zubaira Tukhugov', 'DERROTA'),
+    ('UFC Fight Night: Felder vs. Hooker', DATE '2020-02-22', 'Peso-pena', 'Marc Goddard', 'KO/TKO', '00:03:21', 3, 'Zubaira Tukhugov', 'Kevin Aguilar', 'VITORIA'),
+    ('UFC Fight Night: Dos Santos vs. Ivanov', DATE '2018-07-14', 'Peso-palha feminino', 'Herb Dean', 'Decisão Unânime', '00:15:00', 3, 'Jessica Aguilar', 'Jodie Esquibel', 'VITORIA'),
+    ('UFC Fight Night: Dos Santos vs. Ivanov', DATE '2018-07-14', 'Peso-palha feminino', 'Herb Dean', 'Decisão Unânime', '00:15:00', 3, 'Jodie Esquibel', 'Jessica Aguilar', 'DERROTA'),
+    ('UFC 116: Lesnar vs Carwin', DATE '2010-07-03', 'Peso-médio', 'Herb Dean', 'Finalização', '00:14:40', 3, 'Chris Leben', 'Yoshihiro Akiyama', 'VITORIA'),
+    ('UFC 116: Lesnar vs Carwin', DATE '2010-07-03', 'Peso-médio', 'Herb Dean', 'Finalização', '00:14:40', 3, 'Yoshihiro Akiyama', 'Chris Leben', 'DERROTA'),
+    ('UFC Fight Night: Swanson vs. Ortega', DATE '2017-12-09', 'Peso-galo', 'Josh Rosenthal', 'Decisão Unânime', '00:15:00', 3, 'Iuri Alcantara', 'Alejandro Perez', 'DERROTA'),
+    ('UFC Fight Night: Swanson vs. Ortega', DATE '2017-12-09', 'Peso-galo', 'Josh Rosenthal', 'Decisão Unânime', '00:15:00', 3, 'Alejandro Perez', 'Iuri Alcantara', 'VITORIA'),
+    ('UFC 136: Edgar vs. Maynard 3', DATE '2011-10-08', 'Peso-pena', 'Dan Miragliotta', 'Decisão Unânime', '00:25:00', 5, 'Jose Aldo', 'Kenny Florian', 'VITORIA'),
+    ('UFC 136: Edgar vs. Maynard 3', DATE '2011-10-08', 'Peso-pena', 'Dan Miragliotta', 'Decisão Unânime', '00:25:00', 5, 'Kenny Florian', 'Jose Aldo', 'DERROTA'),
+    ('UFC 60: Hughes vs Gracie', DATE '2006-05-27', 'Peso-meio-médio', 'Steve Mazzagatti', 'Decisão Unânime', '00:15:00', 3, 'Diego Sanchez', 'John Alessio', 'VITORIA'),
+    ('UFC 60: Hughes vs Gracie', DATE '2006-05-27', 'Peso-meio-médio', 'Steve Mazzagatti', 'Decisão Unânime', '00:15:00', 3, 'John Alessio', 'Diego Sanchez', 'DERROTA'),
+    ('UFC Fight Night: Till vs. Masvidal', DATE '2019-03-16', 'Peso-pena', 'Leon Roberts', 'Decisão Unânime', '00:15:00', 3, 'Arnold Allen', 'Jordan Rinaldi', 'VITORIA'),
+    ('UFC Fight Night: Till vs. Masvidal', DATE '2019-03-16', 'Peso-pena', 'Leon Roberts', 'Decisão Unânime', '00:15:00', 3, 'Jordan Rinaldi', 'Arnold Allen', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-pesado', 'Marc Goddard', 'Finalização', '00:08:02', 5, 'Glover Teixeira', 'Jan Blachowicz', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-pesado', 'Marc Goddard', 'Finalização', '00:08:02', 5, 'Jan Blachowicz', 'Glover Teixeira', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-galo', 'Jason Herzog', 'Decisão Unânime', '25 minutes', 5, 'Petr Yan', 'Cory Sandhagen', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-galo', 'Jason Herzog', 'Decisão Unânime', '25 minutes', 5, 'Cory Sandhagen', 'Petr Yan', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-leve', 'Daniel Movahedi', 'Finalização (Kimura)', '2 minutes 25 seconds', 3, 'Islam Makhachev', 'Dan Hooker', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-leve', 'Daniel Movahedi', 'Finalização (Kimura)', '2 minutes 25 seconds', 3, 'Dan Hooker', 'Islam Makhachev', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-pesado', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3, 'Alexander Volkov', 'Marcin Tybura', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-pesado', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3, 'Marcin Tybura', 'Alexander Volkov', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-médio', 'Jason Herzog', 'Finalização (Mata-leão)', '3 minutes 16 seconds', 3, 'Khamzat Chimaev', 'Li Jingliang', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-médio', 'Jason Herzog', 'Finalização (Mata-leão)', '3 minutes 16 seconds', 3, 'Li Jingliang', 'Khamzat Chimaev', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-pesado', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3, 'Magomed Ankalaev', 'Volkan Oezdemir', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-pesado', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3, 'Volkan Oezdemir', 'Magomed Ankalaev', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-palha feminino', 'Daniel Movahedi', 'Decisão Unânime', '15 minutes', 3, 'Amanda Ribas', 'Virna Jandiroba', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-palha feminino', 'Daniel Movahedi', 'Decisão Unânime', '15 minutes', 3, 'Virna Jandiroba', 'Amanda Ribas', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-pena', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3, 'Zubaira Tukhugov', 'Ricardo Ramos', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-pena', 'Marc Goddard', 'Decisão Unânime', '15 minutes', 3, 'Ricardo Ramos', 'Zubaira Tukhugov', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-médio', 'Jason Herzog', 'Decisão Unânime', '15 minutes', 3, 'Albert Duraev', 'Roman Kopylov', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-médio', 'Jason Herzog', 'Decisão Unânime', '15 minutes', 3, 'Roman Kopylov', 'Albert Duraev', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-médio', 'Vyacheslav Kiselev', 'Decisão Unânime', '15 minutes', 3, 'Elizeu Zaleski dos Santos', 'Benoit Saint Denis', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-médio', 'Vyacheslav Kiselev', 'Decisão Unânime', '15 minutes', 3, 'Benoit Saint Denis', 'Elizeu Zaleski dos Santos', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-pesado', 'Daniel Movahedi', 'Nocaute Técnico (Socos)', '3 minutes 31 seconds', 3, 'Michal Oleksiejczuk', 'Shamil Gamzatov', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-meio-pesado', 'Daniel Movahedi', 'Nocaute Técnico (Socos)', '3 minutes 31 seconds', 3, 'Shamil Gamzatov', 'Michal Oleksiejczuk', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-pena', 'Marc Goddard', 'Nocaute (Joelhada)', '5 minutes 14 seconds', 3, 'Lerone Murphy', 'Makwan Amirkhani', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-pena', 'Marc Goddard', 'Nocaute (Joelhada)', '5 minutes 14 seconds', 3, 'Makwan Amirkhani', 'Lerone Murphy', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-médio', 'Jason Herzog', 'Finalização (Katagatame)', '14 minutes 46 seconds', 3, 'Andre Petroski', 'Yaozong Hu', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-médio', 'Jason Herzog', 'Finalização (Katagatame)', '14 minutes 46 seconds', 3, 'Yaozong Hu', 'Andre Petroski', 'DERROTA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-mosca', 'Daniel Movahedi', 'Decisão Dividida', '15 minutes', 3, 'Tagir Ulanbekov', 'Allan Nascimento', 'VITORIA'),
+    ('UFC 267: Blachowicz vs. Teixeira', DATE '2021-10-30', 'Peso-mosca', 'Daniel Movahedi', 'Decisão Dividida', '15 minutes', 3, 'Allan Nascimento', 'Tagir Ulanbekov', 'DERROTA')
+
+) AS dados(
+    evento_nome,
+    data_luta,
+    categoria_nome,
+    arbitro_nome,
+    metodo,
+    duracao,
+    num_rounds,
+    nome_lutador,
+    nome_adversario,
+    resultado
+)
+JOIN evento e
+    ON LOWER(e.nome) = LOWER(dados.evento_nome)
+   AND e.data_evento = dados.data_luta
+JOIN categoria c
+    ON LOWER(c.nome) = LOWER(dados.categoria_nome)
+JOIN arbitro a
+    ON LOWER(a.nome) = LOWER(dados.arbitro_nome)
+JOIN lutador lu
+    ON LOWER(lu.nome) = LOWER(dados.nome_lutador)
+JOIN lutador adversario
+    ON LOWER(adversario.nome) = LOWER(dados.nome_adversario)
+JOIN luta l
+    ON l.id_evento = e.id_evento
+   AND l.data_luta = dados.data_luta
+   AND l.id_categoria = c.id_categoria
+   AND l.id_arbitro = a.id_arbitro
+   AND l.metodo_finalizacao IS NOT DISTINCT FROM dados.metodo
+   AND l.duracao IS NOT DISTINCT FROM dados.duracao::INTERVAL
+   AND l.num_rounds = dados.num_rounds
+   -- Nao associa participantes a uma luta semelhante que possua outro atleta.
+   AND NOT EXISTS (
+       SELECT 1
+       FROM participacao p_outro
+       WHERE p_outro.id_luta = l.id_luta
+         AND p_outro.id_lutador NOT IN (lu.id_lutador, adversario.id_lutador)
+   )
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM participacao p
+    WHERE p.id_luta = l.id_luta
+      AND p.id_lutador = lu.id_lutador
+);
+
+-- ------------------------------------------------------------
+
+
+-- 12. RELACIONAMENTO COMPETE DERIVADO DAS NOVE LUTAS DO PRIMEIRO LOTE
+INSERT INTO lutador_categoria (id_lutador, id_categoria)
+SELECT l.id_lutador, c.id_categoria
+FROM (VALUES
+
+    ('Papy Abedi', 'Peso-meio-médio'),
+    ('Thiago Alves', 'Peso-meio-médio'),
+    ('Kevin Aguilar', 'Peso-pena'),
+    ('Zubaira Tukhugov', 'Peso-pena'),
+    ('Jessica Aguilar', 'Peso-palha feminino'),
+    ('Jodie Esquibel', 'Peso-palha feminino'),
+    ('Chris Leben', 'Peso-médio'),
+    ('Yoshihiro Akiyama', 'Peso-médio'),
+    ('Iuri Alcantara', 'Peso-galo'),
+    ('Alejandro Perez', 'Peso-galo'),
+    ('Jose Aldo', 'Peso-pena'),
+    ('Kenny Florian', 'Peso-pena'),
+    ('Diego Sanchez', 'Peso-meio-médio'),
+    ('John Alessio', 'Peso-meio-médio'),
+    ('Arnold Allen', 'Peso-pena'),
+    ('Jordan Rinaldi', 'Peso-pena'),
+    ('Glover Teixeira', 'Peso-meio-pesado'),
+    ('Jan Blachowicz', 'Peso-meio-pesado')
+
+) AS dados(nome_lutador, categoria_nome)
+JOIN lutador l
+    ON LOWER(l.nome) = LOWER(dados.nome_lutador)
+JOIN categoria c
+    ON LOWER(c.nome) = LOWER(dados.categoria_nome)
+WHERE NOT EXISTS (
+    SELECT 1 FROM lutador_categoria lc
+    WHERE lc.id_lutador = l.id_lutador
+      AND lc.id_categoria = c.id_categoria
+);
+
+
+-- 13. CONQUISTA DE TÍTULO
+-- Reinado de Glover Teixeira: conquista em 30/10/2021 e perda em 11/06/2022.
+-- A chave composta (id_lutador, id_titulo) é respeitada.
+-- ------------------------------------------------------------
+INSERT INTO conquista_de_titulo
+(id_lutador, id_titulo, data_perda, data_conquista)
+SELECT l.id_lutador, t.id_titulo, DATE '2022-06-11', DATE '2021-10-30'
+FROM lutador l
+JOIN titulo t
+    ON LOWER(t.nome) = LOWER('Cinturão UFC - Peso-meio-pesado masculino')
+WHERE LOWER(l.nome) = LOWER('Glover Teixeira')
+  AND NOT EXISTS (
+      SELECT 1 FROM conquista_de_titulo ct
+      WHERE ct.id_lutador = l.id_lutador
+        AND ct.id_titulo = t.id_titulo
+  );
+
+-- ------------------------------------------------------------
+-- 14. ODDS
+-- Nenhuma cotação foi inserida no conjunto original, pois não há identificação
+-- confiável da casa de apostas para os valores agregados da fonte consultada.
+-- ------------------------------------------------------------
+
+COMMIT;
+
+-- ============================================================
+-- CONSULTAS DE CONFERÊNCIA (não alteram os dados)
+-- ============================================================
+SELECT 'pais' AS tabela, COUNT(*) AS total FROM pais
+UNION ALL SELECT 'lutador', COUNT(*) FROM lutador
+UNION ALL SELECT 'categoria', COUNT(*) FROM categoria
+UNION ALL SELECT 'evento', COUNT(*) FROM evento
+UNION ALL SELECT 'arbitro', COUNT(*) FROM arbitro
+UNION ALL SELECT 'luta', COUNT(*) FROM luta
+UNION ALL SELECT 'participacao', COUNT(*) FROM participacao
+UNION ALL SELECT 'odd', COUNT(*) FROM odd
+UNION ALL SELECT 'titulo', COUNT(*) FROM titulo
+UNION ALL SELECT 'conquista_de_titulo', COUNT(*) FROM conquista_de_titulo
+UNION ALL SELECT 'lutador_categoria', COUNT(*) FROM lutador_categoria
+ORDER BY tabela;
+
+-- Conferir categorias associadas a cada lutador.
+SELECT
+    lu.nome AS lutador,
+    c.nome AS categoria
+FROM lutador_categoria lc
+JOIN lutador lu ON lu.id_lutador = lc.id_lutador
+JOIN categoria c ON c.id_categoria = lc.id_categoria
+ORDER BY lu.nome, c.nome;
+
+-- Conferir lutas, eventos, árbitros, participantes e resultados.
+SELECT
+    e.nome AS evento,
+    l.data_luta,
+    cat.nome AS categoria,
+    arb.nome AS arbitro,
+    lut.nome AS lutador,
+    p.resultado
+FROM luta l
+JOIN evento e ON e.id_evento = l.id_evento
+JOIN categoria cat ON cat.id_categoria = l.id_categoria
+JOIN arbitro arb ON arb.id_arbitro = l.id_arbitro
+JOIN participacao p ON p.id_luta = l.id_luta
+JOIN lutador lut ON lut.id_lutador = p.id_lutador
+ORDER BY l.data_luta, e.nome, lut.nome;
+
+-- Conferir a quantidade de participantes de cada luta.
+SELECT
+    l.id_luta,
+    e.nome AS evento,
+    l.data_luta,
+    COUNT(p.id_lutador) AS quantidade_participantes
+FROM luta l
+JOIN evento e ON e.id_evento = l.id_evento
+LEFT JOIN participacao p ON p.id_luta = l.id_luta
+GROUP BY l.id_luta, e.nome, l.data_luta
+ORDER BY l.data_luta, l.id_luta;
