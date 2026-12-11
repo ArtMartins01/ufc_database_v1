@@ -33,7 +33,11 @@ FROM (VALUES
     ('Irlanda', 'IRL'),
     ('Equador', 'ECU'),
     ('Austrália', 'AUS'),
-    ('África do Sul', 'ZAF')
+    ('África do Sul', 'ZAF'),
+    ('Azerbaijão', 'AZE'),
+    ('Cazaquistão', 'KAZ'),
+    ('Itália', 'ITA'),
+    ('Países Baixos', 'NLD')
 
 ) AS dados(nome, sigla)
 WHERE NOT EXISTS (
@@ -174,7 +178,26 @@ FROM (VALUES
     ('Joe Pyfer', 'Bodybagz', 74, 185, 75, 'USA', DATE '1996-09-17'),
     ('Gregory Rodrigues', 'Robocop', 75, 185, 75, 'BRA', DATE '1992-02-17'),
     ('Anthony Hernandez', 'Fluffy', 72, 185, 75, 'USA', DATE '1993-10-18'),
-    ('Bo Nickal', NULL, 73, 185, 76, 'USA', DATE '1996-01-14')
+    ('Bo Nickal', NULL, 73, 185, 76, 'USA', DATE '1996-01-14'),
+    ('Rafael Fiziev', 'Ataman', 68, 155, 71.5, 'AZE', DATE '1993-03-05'),
+    ('Beneil Dariush', NULL, 70, 155, 72, 'USA', DATE '1989-05-06'),
+    ('Michael Chandler', 'Iron', 68, 155, 71.5, 'USA', DATE '1986-04-24'),
+    ('Grant Dawson', 'KGD', 70, 155, 72, 'USA', DATE '1994-02-20'),
+    ('Mauricio Ruffy', 'One Shot', 71, 155, 75, 'BRA', DATE '1996-06-17'),
+    ('Jalin Turner', 'The Tarantula', 75, 155, 77, 'USA', DATE '1995-05-18'),
+    ('Shavkat Rakhmonov', 'Nomad', 73, 170, 77, 'KAZ', DATE '1994-10-23'),
+    ('Joaquin Buckley', 'New Mansa', 70, 170, 76, 'USA', DATE '1994-04-27'),
+    ('Gilbert Burns', 'Durinho', 70, 170, 71, 'BRA', DATE '1986-07-20'),
+    ('Colby Covington', 'Chaos', 71, 170, 72, 'USA', DATE '1988-02-22'),
+    ('Geoff Neal', 'Handz of Steel', 71, 170, 75, 'USA', DATE '1990-08-24'),
+    ('Michael Page', 'Venom', 75, 170, 79, 'ENG', DATE '1987-04-07'),
+    ('Robert Whittaker', 'The Reaper', 72, 185, 73, 'AUS', DATE '1990-12-20'),
+    ('Jared Cannonier', 'The Killa Gorilla', 71, 185, 77.5, 'USA', DATE '1984-03-16'),
+    ('Paulo Costa', 'Borrachinha', 73, 185, 72, 'BRA', DATE '1991-04-21'),
+    ('Marvin Vettori', 'The Italian Dream', 72, 185, 74, 'ITA', DATE '1993-09-20'),
+    ('Reinier de Ridder', 'RDR', 76, 185, 78, 'NLD', DATE '1990-09-07'),
+    ('Shara Magomedov', 'Bullet', 74, 185, 73, 'RUS', DATE '1994-05-16')
+    
 
 ) AS dados(nome, apelido, altura_in, peso_lb, envergadura_in, pais_sigla, data_nascimento)
 JOIN pais p
@@ -239,7 +262,25 @@ FROM (VALUES
     ('Joe Pyfer', 'USA'),
     ('Gregory Rodrigues', 'BRA'),
     ('Anthony Hernandez', 'USA'),
-    ('Bo Nickal', 'USA')
+    ('Bo Nickal', 'USA'),
+    ('Rafael Fiziev', 'AZE'),
+    ('Beneil Dariush', 'USA'),
+    ('Michael Chandler', 'USA'),
+    ('Grant Dawson', 'USA'),
+    ('Mauricio Ruffy', 'BRA'),
+    ('Jalin Turner', 'USA'),
+    ('Shavkat Rakhmonov', 'KAZ'),
+    ('Joaquin Buckley', 'USA'),
+    ('Gilbert Burns', 'BRA'),
+    ('Colby Covington', 'USA'),
+    ('Geoff Neal', 'USA'),
+    ('Michael Page', 'ENG'),
+    ('Robert Whittaker', 'AUS'),
+    ('Jared Cannonier', 'USA'),
+    ('Paulo Costa', 'BRA'),
+    ('Marvin Vettori', 'ITA'),
+    ('Reinier de Ridder', 'NLD'),
+    ('Shara Magomedov', 'RUS')
     
 ) AS dados(nome, sigla_pais)
 JOIN pais p
@@ -356,7 +397,43 @@ FROM (VALUES
     ('Anthony Hernandez', 182.88, 83.91, 190.50,
      'Fluffy', DATE '1993-10-18'),
     ('Bo Nickal', 185.42, 83.91, 193.04,
-     NULL, DATE '1996-01-14')
+     NULL, DATE '1996-01-14'),
+    ('Rafael Fiziev', 172.72, 70.31, 181.61,
+     'Ataman', DATE '1993-03-05'),
+    ('Beneil Dariush', 177.80, 70.31, 182.88,
+     NULL, DATE '1989-05-06'),
+    ('Michael Chandler', 172.72, 70.31, 181.61,
+     'Iron', DATE '1986-04-24'),
+    ('Grant Dawson', 177.80, 70.31, 182.88,
+     'KGD', DATE '1994-02-20'),
+    ('Mauricio Ruffy', 180.34, 70.31, 190.50,
+     'One Shot', DATE '1996-06-17'),
+    ('Jalin Turner', 190.50, 70.31, 195.58,
+     'The Tarantula', DATE '1995-05-18'),
+    ('Shavkat Rakhmonov', 185.42, 77.11, 195.58,
+     'Nomad', DATE '1994-10-23'),
+    ('Joaquin Buckley', 177.80, 77.11, 193.04,
+     'New Mansa', DATE '1994-04-27'),
+    ('Gilbert Burns', 177.80, 77.11, 180.34,
+     'Durinho', DATE '1986-07-20'),
+    ('Colby Covington', 180.34, 77.11, 182.88,
+     'Chaos', DATE '1988-02-22'),
+    ('Geoff Neal', 180.34, 77.11, 190.50,
+     'Handz of Steel', DATE '1990-08-24'),
+    ('Michael Page', 190.50, 77.11, 200.66,
+     'Venom', DATE '1987-04-07'),
+    ('Robert Whittaker', 182.88, 83.91, 185.42,
+     'The Reaper', DATE '1990-12-20'),
+    ('Jared Cannonier', 180.34, 83.91, 196.85,
+     'The Killa Gorilla', DATE '1984-03-16'),
+    ('Paulo Costa', 185.42, 83.91, 182.88,
+     'Borrachinha', DATE '1991-04-21'),
+    ('Marvin Vettori', 182.88, 83.91, 187.96,
+     'The Italian Dream', DATE '1993-09-20'),
+    ('Reinier de Ridder', 193.04, 83.91, 198.12,
+     'RDR', DATE '1990-09-07'),
+    ('Shara Magomedov', 187.96, 83.91, 185.42,
+     'Bullet', DATE '1994-05-16')
 
 ) AS dados(nome, altura, peso, envergadura, apelido, data_nascimento)
 WHERE LOWER(l.nome) = LOWER(dados.nome);
@@ -540,7 +617,25 @@ FROM (VALUES
     ('Gregory Rodrigues', 'Peso-médio'),
     ('Anthony Hernandez', 'Peso-médio'),
     ('Bo Nickal', 'Peso-médio'),
-    ('Roman Kopylov', 'Peso-médio')
+    ('Roman Kopylov', 'Peso-médio'),
+    ('Rafael Fiziev', 'Peso-leve'),
+    ('Beneil Dariush', 'Peso-leve'),
+    ('Michael Chandler', 'Peso-leve'),
+    ('Grant Dawson', 'Peso-leve'),
+    ('Mauricio Ruffy', 'Peso-leve'),
+    ('Jalin Turner', 'Peso-leve'),
+    ('Shavkat Rakhmonov', 'Peso-meio-médio'),
+    ('Joaquin Buckley', 'Peso-meio-médio'),
+    ('Gilbert Burns', 'Peso-meio-médio'),
+    ('Colby Covington', 'Peso-meio-médio'),
+    ('Geoff Neal', 'Peso-meio-médio'),
+    ('Michael Page', 'Peso-meio-médio'),
+    ('Robert Whittaker', 'Peso-médio'),
+    ('Jared Cannonier', 'Peso-médio'),
+    ('Paulo Costa', 'Peso-médio'),
+    ('Marvin Vettori', 'Peso-médio'),
+    ('Reinier de Ridder', 'Peso-médio'),
+    ('Shara Magomedov', 'Peso-médio')
 
 ) AS dados(nome_lutador, categoria_nome)
 JOIN lutador l
