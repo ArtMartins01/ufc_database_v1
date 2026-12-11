@@ -28,7 +28,7 @@ FROM (VALUES
     ('Reino Unido', 'GBR'),
     ('Emirados Árabes Unidos', 'ARE'),
     ('Suíça', 'CHE'),
-    ('França', 'FRA')
+    ('França', 'FRA'),
     ('Armênia', 'ARM'),
     ('Irlanda', 'IRL'),
     ('Equador', 'ECU'),
