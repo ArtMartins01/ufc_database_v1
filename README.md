@@ -1,13 +1,15 @@
 # UFC Database — Flask + PostgreSQL
 
-Aplicação web local para consultar lutadores, lutas e categorias armazenados no PostgreSQL. A interface da versão inicial foi preservada e a camada de repositórios passou a executar SQL com psycopg 3.
+Aplicação para consultar lutadores, lutas e categorias armazenados no PostgreSQL. A interface da versão inicial foi preservada e a camada de repositórios passou a executar SQL com psycopg 3.
+Link para aplicação:
+https://ufc-database.onrender.com/
 
 ## Requisitos
 - Python 3.10 ou superior
 - PostgreSQL em execução
 - Banco `ufc_database` com as tabelas criadas pelo script SQL do projeto
 
-## Configuração no Windows / PowerShell
+## Configuração para execução local
 
 1. Ative o ambiente virtual já utilizado no projeto:
 
@@ -55,7 +57,6 @@ python run.py
 - `.env`: configuracao local da conexao (nao versionar).
 
 ## Importante
-- O codigo foi alinhado ao esquema SQL criado para o MER UFC.
 - O banco precisa conter registros para as paginas exibirem conteudo. Se as tabelas estiverem vazias, a aplicacao mostrara estados vazios e contadores iguais a zero.
 - O MER nao possui campos de imagem, descricao do lutador nem total de nocautes; esses dados foram retirados da interface para nao exibir informacoes ficticias.
 - A aplicacao nao cria o banco nem as tabelas: isso ja foi feito no PostgreSQL com o script SQL.
