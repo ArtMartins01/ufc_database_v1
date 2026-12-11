@@ -29,6 +29,11 @@ FROM (VALUES
     ('Emirados Árabes Unidos', 'ARE'),
     ('Suíça', 'CHE'),
     ('França', 'FRA')
+    ('Armênia', 'ARM'),
+    ('Irlanda', 'IRL'),
+    ('Equador', 'ECU'),
+    ('Austrália', 'AUS'),
+    ('África do Sul', 'ZAF')
 
 ) AS dados(nome, sigla)
 WHERE NOT EXISTS (
@@ -145,7 +150,31 @@ FROM (VALUES
     ('Diego Sanchez', 'Nightmare', 70, 170, 72, 'USA', DATE '1981-12-31'),
     ('John Alessio', NULL, NULL, NULL, NULL, 'CAN', DATE '1979-07-05'),
     ('Jordan Rinaldi', NULL, 70, 155, 72, 'USA', DATE '1987-09-25'),
-    ('Glover Teixeira', NULL, 74, 205, 76, 'BRA', DATE '1979-10-28')
+    ('Glover Teixeira', NULL, 74, 205, 76, 'BRA', DATE '1979-10-28'),
+    ('Justin Gaethje', 'The Highlight', 71, 155, 70, 'USA', DATE '1988-11-14'),
+    ('Ilia Topuria', 'El Matador', 67, 155, 69, 'ESP', DATE '1997-01-21'),
+    ('Arman Tsarukyan', 'Ahalkalakets', 67, 155, 72.5, 'ARM', DATE '1996-10-11'),
+    ('Charles Oliveira', 'Do Bronx', 70, 155, 74, 'BRA', DATE '1989-10-17'),
+    ('Max Holloway', 'Blessed', 71, 155, 69, 'USA', DATE '1991-12-04'),
+    ('Paddy Pimblett', 'The Baddy', 70, 155, 73, 'ENG', DATE '1995-01-03'),
+    ('Renato Moicano', 'Money Moicano', 71, 155, 72, 'BRA', DATE '1989-05-21'),
+    ('Mateusz Gamrot', 'Gamer', 70, 155, 70.5, 'POL', DATE '1990-12-11'),
+    ('Carlos Prates', 'The Nightmare', 73, 170, 78, 'BRA', DATE '1993-08-17'),
+    ('Ian Machado Garry', 'The Future', 75, 170, 74.5, 'IRL', DATE '1997-11-17'),
+    ('Michael Morales', NULL, 72, 170, 79, 'ECU', DATE '1999-06-24'),
+    ('Jack Della Maddalena', NULL, 71, 170, 73, 'AUS', DATE '1996-09-10'),
+    ('Gabriel Bonfim', 'Marretinha', 73, 170, 72.5, 'BRA', DATE '1997-08-20'),
+    ('Belal Muhammad', 'Remember the Name', 71, 170, 72, 'USA', DATE '1988-07-09'),
+    ('Leon Edwards', 'Rocky', 74, 170, 74, 'ENG', DATE '1991-08-25'),
+    ('Kamaru Usman', 'The Nigerian Nightmare', 72, 170, 76, 'NGR', DATE '1987-05-11'),
+    ('Sean Strickland', 'Tarzan', 73, 185, 76, 'USA', DATE '1991-02-27'),
+    ('Dricus Du Plessis', 'Stillknocks', 73, 185, 76, 'ZAF', DATE '1994-01-14'),
+    ('Nassourdine Imavov', 'The Sniper', 75, 185, 75, 'FRA', DATE '1995-03-01'),
+    ('Caio Borralho', 'The Natural', 73, 185, 75, 'BRA', DATE '1993-01-16'),
+    ('Joe Pyfer', 'Bodybagz', 74, 185, 75, 'USA', DATE '1996-09-17'),
+    ('Gregory Rodrigues', 'Robocop', 75, 185, 75, 'BRA', DATE '1992-02-17'),
+    ('Anthony Hernandez', 'Fluffy', 72, 185, 75, 'USA', DATE '1993-10-18'),
+    ('Bo Nickal', NULL, 73, 185, 76, 'USA', DATE '1996-01-14')
 
 ) AS dados(nome, apelido, altura_in, peso_lb, envergadura_in, pais_sigla, data_nascimento)
 JOIN pais p
@@ -186,8 +215,32 @@ FROM (VALUES
     ('Andre Petroski', 'USA'),
     ('Yaozong Hu', 'CHN'),
     ('Tagir Ulanbekov', 'RUS'),
-    ('Allan Nascimento', 'BRA')
-
+    ('Allan Nascimento', 'BRA'),
+    ('Justin Gaethje', 'USA'),
+    ('Ilia Topuria', 'ESP'),
+    ('Arman Tsarukyan', 'ARM'),
+    ('Charles Oliveira', 'BRA'),
+    ('Max Holloway', 'USA'),
+    ('Paddy Pimblett', 'ENG'),
+    ('Renato Moicano', 'BRA'),
+    ('Mateusz Gamrot', 'POL'),
+    ('Carlos Prates', 'BRA'),
+    ('Ian Machado Garry', 'IRL'),
+    ('Michael Morales', 'ECU'),
+    ('Jack Della Maddalena', 'AUS'),
+    ('Gabriel Bonfim', 'BRA'),
+    ('Belal Muhammad', 'USA'),
+    ('Leon Edwards', 'ENG'),
+    ('Kamaru Usman', 'NGR'),
+    ('Sean Strickland', 'USA'),
+    ('Dricus Du Plessis', 'ZAF'),
+    ('Nassourdine Imavov', 'FRA'),
+    ('Caio Borralho', 'BRA'),
+    ('Joe Pyfer', 'USA'),
+    ('Gregory Rodrigues', 'BRA'),
+    ('Anthony Hernandez', 'USA'),
+    ('Bo Nickal', 'USA')
+    
 ) AS dados(nome, sigla_pais)
 JOIN pais p
     ON UPPER(p.sigla) = UPPER(dados.sigla_pais)
@@ -410,7 +463,36 @@ FROM (VALUES
     ('Kenny Florian', 'Peso-pena'),
     ('Diego Sanchez', 'Peso-meio-médio'),
     ('Jordan Rinaldi', 'Peso-leve'),
-    ('Glover Teixeira', 'Peso-meio-pesado')
+    ('Glover Teixeira', 'Peso-meio-pesado'),
+    ('Justin Gaethje', 'Peso-leve'),
+    ('Ilia Topuria', 'Peso-leve'),
+    ('Arman Tsarukyan', 'Peso-leve'),
+    ('Charles Oliveira', 'Peso-leve'),
+    ('Max Holloway', 'Peso-leve'),
+    ('Paddy Pimblett', 'Peso-leve'),
+    ('Renato Moicano', 'Peso-leve'),
+    ('Mateusz Gamrot', 'Peso-leve'),
+    ('Dan Hooker', 'Peso-leve'),
+    ('Benoit Saint Denis', 'Peso-leve'),
+    ('Islam Makhachev', 'Peso-meio-médio'),
+    ('Carlos Prates', 'Peso-meio-médio'),
+    ('Ian Machado Garry', 'Peso-meio-médio'),
+    ('Michael Morales', 'Peso-meio-médio'),
+    ('Jack Della Maddalena', 'Peso-meio-médio'),
+    ('Gabriel Bonfim', 'Peso-meio-médio'),
+    ('Belal Muhammad', 'Peso-meio-médio'),
+    ('Leon Edwards', 'Peso-meio-médio'),
+    ('Kamaru Usman', 'Peso-meio-médio'),
+    ('Sean Strickland', 'Peso-médio'),
+    ('Khamzat Chimaev', 'Peso-médio'),
+    ('Dricus Du Plessis', 'Peso-médio'),
+    ('Nassourdine Imavov', 'Peso-médio'),
+    ('Caio Borralho', 'Peso-médio'),
+    ('Joe Pyfer', 'Peso-médio'),
+    ('Gregory Rodrigues', 'Peso-médio'),
+    ('Anthony Hernandez', 'Peso-médio'),
+    ('Bo Nickal', 'Peso-médio'),
+    ('Roman Kopylov', 'Peso-médio')
 
 ) AS dados(nome_lutador, categoria_nome)
 JOIN lutador l
